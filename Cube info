@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>2D Cube Wireframe</title>
+  <style>
+    body { text-align: center; font-family: Arial, sans-serif; }
+    canvas { border: 1px solid black; margin-top: 10px; }
+    .controls { margin-top: 10px; }
+    input { width: 60px; margin: 0 5px; }
+  </style>
+</head>
+<body>
+  <h2>2D Cube Wireframe</h2>
+  
+  <div class="controls">
+    <label>Length: <input type="number" id="length" value="100"></label>
+    <label>Width: <input type="number" id="width" value="100"></label>
+    <label>Height: <input type="number" id="height" value="100"></label>
+    <button onclick="drawCustomCube()">Draw Cube</button>
+    <button onclick="generateCube()">Random Cube</button>
+  </div>
+  
+  <canvas id="cubeCanvas" width="400" height="400"></canvas>
+  <div id="info">Length: -, Width: -, Height: -</div>
+
+  <script>
+    const canvas = document.getElementById("cubeCanvas");
+    const ctx = canvas.getContext("2d");
+    const info = document.getElementById("info");
+
+    function drawCube(length, width, height) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Center of canvas
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      // Projection offsets (fake 3D look)
+      const dx = width * 0.5;
+      const dy = height * 0.5;
+
+      // Define vertices
+      const vertices = {
+        F1: {x: cx - length / 2, y: cy - height / 2}, // front top-left
+        F2: {x: cx + length / 2, y: cy - height / 2}, // front top-right
+        F3: {x: cx + length / 2, y: cy + height / 2}, // front bottom-right
+        F4: {x: cx - length / 2, y: cy + height / 2}, // front bottom-left
+        B1: {x: cx - length / 2 + dx, y: cy - height / 2 - dy}, // back top-left
+        B2: {x: cx + length / 2 + dx, y: cy - height / 2 - dy}, // back top-right
+        B3: {x: cx + length / 2 + dx, y: cy + height / 2 - dy}, // back bottom-right
+        B4: {x: cx - length / 2 + dx, y: cy + height / 2 - dy}  // back bottom-left
+      };
+
+      // Define 12 cube edges
+      const edges = [
+        ['F1', 'F2'], ['F2', 'F3'], ['F3', 'F4'], ['F4', 'F1'], // front face
+        ['B1', 'B2'], ['B2', 'B3'], ['B3', 'B4'], ['B4', 'B1'], // back face
+        ['F1', 'B1'], ['F2', 'B2'], ['F3', 'B3'], ['F4', 'B4']  // connectors
+      ];
+
+      // Draw edges
+      ctx.beginPath();
+      edges.forEach(edge => {
+        ctx.moveTo(vertices[edge[0]].x, vertices[edge[0]].y);
+        ctx.lineTo(vertices[edge[1]].x, vertices[edge[1]].y);
+      });
+      ctx.stroke();
+
+      // Update info text
+      info.textContent = `Length: ${length}, Width: ${width}, Height: ${height}`;
+    }
+
+    // Draw cube with user input
+    function drawCustomCube() {
+      const length = parseInt(document.getElementById("length").value);
+      const width = parseInt(document.getElementById("width").value);
+      const height = parseInt(document.getElementById("height").value);
+      drawCube(length, width, height);
+    }
+
+    // Generate random cube
+    function generateCube() {
+      const length = Math.floor(Math.random() * 80) + 50;
+      const width = Math.floor(Math.random() * 80) + 50;
+      const height = Math.floor(Math.random() * 80) + 50;
+      drawCube(length, width, height);
+    }
+
+    // Initial cube
+    drawCube(100, 100, 100);
+  </script>
+</body>
+</html>
